@@ -1,6 +1,5 @@
+
 import * as config from "./src/config/config";
-import * as fs from "fs";
-import * as https from "https";
 import cors from "cors";
 import express from "express";
 import bodyParser from "body-parser";
@@ -33,6 +32,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(bodyParser.json({ limit: "50mb" }));
 app.use(bodyParser.urlencoded({ limit: "50mb", extended: true }));
+
 app.use("/user", UserRoute);
 app.use("/sites", SitesRoute);
 app.use("/api", APIRoute);
@@ -47,27 +47,9 @@ app.get("/", (req, res) => {
   res.send("OOH Incites API Server is online.");
 });
 
-if (config.env.MODE === "DEV") {
-  app.listen(config.env.PORT, () => {
-    console.log(`Local Dev: http://localhost:${config.env.PORT}`);
-  });
-} else {
-  const privateKey = fs.readFileSync(
-    "/etc/letsencrypt/live/oohbu.unmg.com.ph/privkey.pem",
-    "utf8",
-  );
-  const certificate = fs.readFileSync(
-    "/etc/letsencrypt/live/oohbu.unmg.com.ph/fullchain.pem",
-    "utf8",
-  );
-  const credentials = {
-    key: privateKey,
-    cert: certificate,
-  };
-  const httpsServer = https.createServer(credentials, app);
-  httpsServer.listen(config.env.PORT, () => {
-    console.log(
-      `App listening at https://oohbu.unmg.com.ph:${config.env.PORT}`,
-    );
-  });
-}
+// Apache handles HTTPS. Express only listens locally over HTTP.
+const port = Number(config.env.PORT) || 3001;
+
+app.listen(port, "127.0.0.1", () => {
+  console.log(`OOH Incites API running at http://127.0.0.1:${port}`);
+});
